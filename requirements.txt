@@ -1,9 +1,15 @@
-flask==2.3.3
-flask-socketio==5.3.4
-opencv-python-headless==4.8.1.78  # Use headless version for servers
-numpy==1.24.3
-pillow==10.0.1
-PyJWT==2.8.0
-email-validator==2.1.0
-gunicorn==21.2.0  # Production WSGI server
-eventlet==0.33.3   # For WebSocket support
+flask
+flask-socketio
+opencv-python-headless
+numpy
+pillow
+PyJWT
+email-validator
+gunicorn
+eventlet
+Werkzeug
+itsdangerous
+click
+blinker
+python-socketio
+python-engineio
