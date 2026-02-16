@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invigilator Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #1a1a2e;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        
+        #dashboard {
+            display: flex;
+            height: 100vh;
+        }
+        
+        #video-panel {
+            flex: 2;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            background: #16213e;
+        }
+        
+        #log-panel {
+            flex: 1;
+            background: #0f3460;
+            padding: 20px;
+            overflow-y: auto;
+            border-left: 2px solid #00ffff;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #live-feed-container {
+            flex: 1;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            min-height: 400px;
+        }
+        
+        #live-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+        
+        .feed-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #00ffff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            border: 1px solid #00ffff;
+            z-index: 10;
+        }
+        
+        .stats-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0,255,255,0.2);
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ffff;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+        
+        .log-entry {
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            font-size: 14px;
+            animation: slideIn 0.3s ease;
+            border-left-width: 4px;
+            border-left-style: solid;
+            word-wrap: break-word;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .log-warning {
+            background: rgba(255, 193, 7, 0.2);
+            border-left-color: #ffc107;
+            color: #ffc107;
+        }
+        
+        .log-danger {
+            background: rgba(220, 53, 69, 0.2);
+            border-left-color: #dc3545;
+            color: #ff6b7b;
+        }
+        
+        .log-info {
+            background: rgba(0, 255, 255, 0.1);
+            border-left-color: #00ffff;
+            color: #00ffff;
+        }
+        
+        .timestamp {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+        
+        .badge-active {
+            background: #00ffff;
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .student-info {
+            background: rgba(0,255,255,0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0,255,255,0.3);
+        }
+        
+        #log-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+            max-height: calc(100vh - 300px);
+        }
+        
+        #log-container::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+        #log-container::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        #log-container::-webkit-scrollbar-thumb {
+            background: #00ffff;
+            border-radius: 5px;
+        }
+        
+        .students-list {
+            margin-top: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .student-item:last-child {
+            border-bottom: none;
+        }
+        
+        .student-name {
+            color: #00ffff;
+            font-weight: 600;
+        }
+        
+        .student-time {
+            color: #888;
+            font-size: 12px;
+        }
+        
+        .student-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff00;
+            display: inline-block;
+            margin-right: 8px;
+            animation: blink 2s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .alert-badge {
+            background: #dc3545;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .filter-btn {
+            background: transparent;
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: #00ffff;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div id="dashboard">
+        <!-- Video Panel -->
+        <div id="video-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="m-0">
+                    <span style="color: #00ffff;">📹</span> Live Student Feed
+                </h3>
+                <div>
+                    <span class="badge-active" id="connection-status">
+                        🔴 Connecting...
+                    </span>
+                    <button class="btn btn-sm btn-outline-info ms-2" onclick="location.href='/login'">
+                        Logout
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Live Feed -->
+            <div id="live-feed-container">
+                <img id="live-feed" src="" alt="Waiting for student feed...">
+                <div class="feed-overlay" id="feed-status">
+                    ⏳ Waiting for connection
+                </div>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="stats-card">
+                <div class="row">
+                    <div class="col-md-3 stat-item">
+                        <div class="stat-value" id="warning-count">0</div>
+                        <div class="stat-label">Total Warnings</div>
+                    </div>
+                    <div class="col-md-3 stat-item">
+                        <div class="stat-value" id="face-count">0</div>
+                        <div class="stat-label">Faces Detected</div>
+                    </div>
+                    <div class="col-md-3 stat-item">
+                        <div class="stat-value" id="phone-count">0</div>
+                        <div class="stat-label">Phones Detected</div>
+                    </div>
+                    <div class="col-md-3 stat-item">
+                        <div class="stat-value" id="student-count">0</div>
+                        <div class="stat-label">Active Students</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Active Students List -->
+            <div class="students-list">
+                <h6 class="mb-3" style="color: #00ffff;">👥 Active Students</h6>
+                <div id="students-list">
+                    <div class="text-muted text-center">No active students</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Log Panel -->
+        <div id="log-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="m-0">
+                    <span style="color: #ff00ff;">📋</span> Malpractice Log
+                </h4>
+                <span class="badge bg-secondary" id="log-count">0</span>
+            </div>
+            
+            <!-- Filter Buttons -->
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterLogs('all')">All</button>
+                <button class="filter-btn" onclick="filterLogs('danger')">Phone Alerts</button>
+                <button class="filter-btn" onclick="filterLogs('warning')">Face Alerts</button>
+                <button class="filter-btn" onclick="filterLogs('info')">System</button>
+            </div>
+            
+            <div id="log-container">
+                <!-- Log entries will appear here -->
+                <div class="log-entry log-info">
+                    <div class="timestamp">System</div>
+                    <strong>📡 Dashboard initialized</strong><br>
+                    <small>Waiting for student connection...</small>
+                </div>
+            </div>
+            
+            <!-- Export Button -->
+            <button class="btn btn-sm btn-outline-info w-100 mt-3" onclick="exportLogs()">
+                📥 Export Logs
+            </button>
+        </div>
+    </div>
+
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    
+    <script>
+        const socket = io();
+        const liveFeed = document.getElementById('live-feed');
+        const logContainer = document.getElementById('log-container');
+        const connectionStatus = document.getElementById('connection-status');
+        const feedStatus = document.getElementById('feed-status');
+        const warningCountEl = document.getElementById('warning-count');
+        const faceCountEl = document.getElementById('face-count');
+        const phoneCountEl = document.getElementById('phone-count');
+        const studentCountEl = document.getElementById('student-count');
+        const logCountEl = document.getElementById('log-count');
+        
+        let warningCount = 0;
+        let logEntries = [];
+        let connectedStudents = {};
+        let currentFilter = 'all';
+        
+        // Check authentication
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            
+            if (!token || user.role !== 'invigilator') {
+                window.location.href = '/login';
+            }
+        });
+        
+        // Connection events
+        socket.on('connect', () => {
+            console.log('Connected to server');
+            connectionStatus.innerHTML = '🟢 Connected';
+            connectionStatus.style.background = '#00ffff';
+            addLog('info', 'Connected to monitoring server');
+        });
+        
+        socket.on('disconnect', () => {
+            console.log('Disconnected from server');
+            connectionStatus.innerHTML = '🔴 Disconnected';
+            connectionStatus.style.background = '#dc3545';
+            addLog('danger', 'Lost connection to server');
+        });
+        
+        // Receive annotated frames
+        socket.on('annotated_frame', (data) => {
+            liveFeed.src = data.frame;
+            feedStatus.innerHTML = `📡 ${data.student_name || 'Student'} • ${data.timestamp}`;
+        });
+        
+        // Student connected
+        socket.on('student_connected', (data) => {
+            connectedStudents[data.student_name] = data.timestamp;
+            updateStudentsList();
+            addLog('info', `📱 Student connected: ${data.student_name}`, data.timestamp);
+        });
+        
+        // Student disconnected
+        socket.on('student_disconnected', (data) => {
+            delete connectedStudents[data.student_name];
+            updateStudentsList();
+            addLog('warning', `📱 Student disconnected: ${data.student_name}`, data.timestamp);
+        });
+        
+        // Receive malpractice events with student name
+        socket.on('malpractice_event', (data) => {
+            const message = data.message;
+            const timestamp = data.timestamp || new Date().toLocaleTimeString();
+            const studentName = data.student_name || 'Unknown Student';
+            
+            // Determine log type
+            let logType = 'warning';
+            if (message.includes('phone') || message.includes('PHONE')) {
+                logType = 'danger';
+                updatePhoneCount(1);
+            } else if (message.includes('Multiple faces')) {
+                logType = 'danger';
+                updateFaceCount(parseInt(message.match(/\d+/)?.[0] || 2));
+            } else if (message.includes('No face')) {
+                logType = 'warning';
+                updateFaceCount(0);
+            }
+            
+            // Add to log with student name
+            addLog(logType, `[${studentName}] ${message}`, timestamp);
+            
+            // Update warning count
+            warningCount++;
+            warningCountEl.textContent = warningCount;
+            
+            // Update log count
+            logCountEl.textContent = logEntries.length;
+            
+            // Play sound alert for critical events
+            if (logType === 'danger') {
+                playAlert();
+            }
+        });
+        
+        function addLog(type, message, timestamp) {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            logEntry.setAttribute('data-type', type);
+            
+            const time = timestamp || new Date().toLocaleTimeString();
+            
+            let icon = '⚠️';
+            if (type === 'danger') icon = '🔴';
+            if (type === 'info') icon = 'ℹ️';
+            
+            logEntry.innerHTML = `
+                <div class="timestamp">${time}</div>
+                <strong>${icon} ${message}</strong>
+            `;
+            
+            logContainer.insertBefore(logEntry, logContainer.firstChild);
+            
+            // Keep log entry in array
+            logEntries.unshift({
+                type,
+                message,
+                timestamp: time,
+                element: logEntry
+            });
+            
+            // Limit log entries (keep last 200)
+            if (logEntries.length > 200) {
+                const removed = logEntries.pop();
+                if (removed.element && removed.element.parentNode) {
+                    removed.element.remove();
+                }
+            }
+            
+            // Apply current filter
+            applyFilter();
+        }
+        
+        function updateFaceCount(count) {
+            faceCountEl.textContent = count;
+        }
+        
+        function updatePhoneCount(count) {
+            const current = parseInt(phoneCountEl.textContent) || 0;
+            phoneCountEl.textContent = current + count;
+        }
+        
+        function updateStudentsList() {
+            const studentsList = document.getElementById('students-list');
+            if (!studentsList) return;
+            
+            const count = Object.keys(connectedStudents).length;
+            studentCountEl.textContent = count;
+            
+            if (count === 0) {
+                studentsList.innerHTML = '<div class="text-muted text-center">No active students</div>';
+                return;
+            }
+            
+            let html = '';
+            for (let [name, time] of Object.entries(connectedStudents)) {
+                html += `
+                    <div class="student-item">
+                        <div>
+                            <span class="student-status"></span>
+                            <span class="student-name">${name}</span>
+                        </div>
+                        <span class="student-time">${time}</span>
+                    </div>
+                `;
+            }
+            studentsList.innerHTML = html;
+        }
+        
+        function playAlert() {
+            // Create a simple beep using Web Audio API
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } catch (e) {
+                console.log('Audio alert not available');
+            }
+        }
+        
+        // Filter logs
+        window.filterLogs = function(filter) {
+            currentFilter = filter;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            applyFilter();
+        };
+        
+        function applyFilter() {
+            logEntries.forEach(entry => {
+                if (entry.element) {
+                    if (currentFilter === 'all' || entry.type === currentFilter) {
+                        entry.element.style.display = 'block';
+                    } else {
+                        entry.element.style.display = 'none';
+                    }
+                }
+            });
+        }
+        
+        // Export logs
+        window.exportLogs = function() {
+            const logs = logEntries.map(entry => 
+                `[${entry.timestamp}] ${entry.message}`
+            ).join('\n');
+            
+            const blob = new Blob([logs], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `malpractice_logs_${new Date().toISOString().slice(0,10)}.txt`;
+            a.click();
+        };
+        
+        // Request active students list periodically
+        setInterval(() => {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            
+            fetch('/api/active_students', {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.students) {
+                    connectedStudents = {};
+                    data.students.forEach(s => {
+                        connectedStudents[s.name] = s.connected_at;
+                    });
+                    updateStudentsList();
+                }
+            })
+            .catch(err => console.log('Error fetching students:', err));
+        }, 5000);
+    </script>
+</body>
+</html>

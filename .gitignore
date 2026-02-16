@@ -1,0 +1,85 @@
+ECHO is on.
+# Python virtual environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# User data (DON'T commit user information)
+users.json
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.flaskenv
+*.env
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+logs.txt
+
+# Uploaded files
+uploads/
+uploads/*
+
+# Model files (if too large)
+models/*.pkl
+models/*.h5
+models/*.onnx
+
+# Deployment configs (keep these, but they're listed here for reference)
+# render.yaml    ← Don't uncomment, keep this file!
+# Procfile       ← Don't uncomment, keep this file!
+
+# Git files
+*.git
+*.gitignore
+!.gitignore
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Notebook files (if any)
+.ipynb_checkpoints/
+*.ipynb
+
+# Distribution packages
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Docker (if you use it)
+*.pid
+docker-compose.yml
+Dockerfile
+
+# System files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
