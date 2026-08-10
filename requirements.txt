@@ -5,7 +5,7 @@ numpy
 pillow
 PyJWT
 email-validator
-gunicorn
+gunicorn<26
 eventlet
 Werkzeug
 itsdangerous
