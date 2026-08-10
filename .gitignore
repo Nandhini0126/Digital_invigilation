@@ -17,6 +17,7 @@ htmlcov/
 
 # User data (DON'T commit user information)
 users.json
+evidence/
 *.db
 *.sqlite
 *.sqlite3

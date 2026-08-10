@@ -4,253 +4,436 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invigilator Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body {
-            background: #1a1a2e;
-            color: #fff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden;
+        :root {
+            --bg: #0a0f1c;
+            --surface: #121a2c;
+            --surface-alt: #101828;
+            --panel-border: rgba(255, 255, 255, 0.08);
+            --panel-border-strong: rgba(255, 255, 255, 0.14);
+            --text: #e9edf6;
+            --text-muted: #8b96ac;
+            --accent: #3b82f6;
+            --accent-soft: rgba(59, 130, 246, 0.14);
+            --success: #22c55e;
+            --warning: #eab308;
+            --score-orange: #f97316;
+            --danger: #ef4444;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
         }
-        
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            overflow: hidden;
+            margin: 0;
+        }
+
         #dashboard {
             display: flex;
             height: 100vh;
         }
-        
+
         #video-panel {
             flex: 2;
-            padding: 20px;
+            padding: 22px;
             display: flex;
             flex-direction: column;
-            background: #16213e;
+            background: var(--bg);
         }
-        
+
         #log-panel {
             flex: 1;
-            background: #0f3460;
-            padding: 20px;
+            background: var(--surface-alt);
+            padding: 22px;
             overflow-y: auto;
-            border-left: 2px solid #00ffff;
+            border-left: 1px solid var(--panel-border);
             display: flex;
             flex-direction: column;
         }
-        
+
+        .panel-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
         #live-feed-container {
             flex: 1;
             background: #000;
-            border-radius: 10px;
+            border-radius: var(--radius-lg);
             overflow: hidden;
             position: relative;
-            border: 2px solid #00ffff;
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            border: 1px solid var(--panel-border-strong);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
             min-height: 400px;
         }
-        
+
         #live-feed {
             width: 100%;
             height: 100%;
             object-fit: contain;
             background: #000;
         }
-        
+
         .feed-overlay {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            background: rgba(0, 0, 0, 0.7);
-            color: #00ffff;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 14px;
-            border: 1px solid #00ffff;
+            top: 12px;
+            left: 12px;
+            background: rgba(10, 15, 28, 0.8);
+            color: var(--text);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid var(--panel-border-strong);
             z-index: 10;
         }
-        
+
         .stats-card {
-            background: rgba(255,255,255,0.1);
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 15px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(0,255,255,0.2);
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-top: 16px;
+            border: 1px solid var(--panel-border);
         }
-        
+
         .stat-item {
             text-align: center;
-            padding: 10px;
+            padding: 8px;
         }
-        
+
         .stat-value {
-            font-size: 24px;
-            font-weight: bold;
-            color: #00ffff;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: -0.02em;
         }
-        
+
         .stat-label {
-            font-size: 12px;
-            color: #aaa;
+            font-size: 11.5px;
+            color: var(--text-muted);
             text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 2px;
         }
-        
+
         .log-entry {
-            padding: 12px;
+            padding: 12px 14px;
             margin: 8px 0;
-            border-radius: 8px;
-            font-size: 14px;
-            animation: slideIn 0.3s ease;
-            border-left-width: 4px;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            animation: slideIn 0.25s ease;
+            border-left-width: 3px;
             border-left-style: solid;
             word-wrap: break-word;
+            line-height: 1.5;
         }
-        
+
         @keyframes slideIn {
             from {
                 opacity: 0;
-                transform: translateX(20px);
+                transform: translateX(16px);
             }
             to {
                 opacity: 1;
                 transform: translateX(0);
             }
         }
-        
+
         .log-warning {
-            background: rgba(255, 193, 7, 0.2);
-            border-left-color: #ffc107;
-            color: #ffc107;
+            background: rgba(234, 179, 8, 0.12);
+            border-left-color: var(--warning);
+            color: #facc15;
         }
-        
+
         .log-danger {
-            background: rgba(220, 53, 69, 0.2);
-            border-left-color: #dc3545;
-            color: #ff6b7b;
+            background: rgba(239, 68, 68, 0.12);
+            border-left-color: var(--danger);
+            color: #f87171;
         }
-        
+
         .log-info {
-            background: rgba(0, 255, 255, 0.1);
-            border-left-color: #00ffff;
-            color: #00ffff;
+            background: rgba(59, 130, 246, 0.12);
+            border-left-color: var(--accent);
+            color: #93c5fd;
         }
-        
+
         .timestamp {
             font-size: 11px;
-            color: #888;
+            color: var(--text-muted);
             margin-bottom: 4px;
         }
-        
+
         .badge-active {
-            background: #00ffff;
-            color: #000;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
+            background: var(--accent-soft);
+            color: #93c5fd;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            border: 1px solid rgba(59, 130, 246, 0.3);
         }
-        
-        .student-info {
-            background: rgba(0,255,255,0.1);
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 20px;
-            border: 1px solid rgba(0,255,255,0.3);
-        }
-        
+
         #log-container {
             flex: 1;
             overflow-y: auto;
-            padding-right: 10px;
+            padding-right: 8px;
             max-height: calc(100vh - 300px);
         }
-        
+
         #log-container::-webkit-scrollbar {
             width: 5px;
         }
-        
+
         #log-container::-webkit-scrollbar-track {
-            background: rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.05);
         }
-        
+
         #log-container::-webkit-scrollbar-thumb {
-            background: #00ffff;
+            background: var(--panel-border-strong);
             border-radius: 5px;
         }
-        
+
         .students-list {
-            margin-top: 20px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 10px;
-            padding: 15px;
+            margin-top: 18px;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            border: 1px solid var(--panel-border);
             max-height: 200px;
             overflow-y: auto;
         }
-        
+
+        .students-list h6 {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
         .student-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 9px 4px;
+            border-bottom: 1px solid var(--panel-border);
         }
-        
+
         .student-item:last-child {
             border-bottom: none;
         }
-        
+
         .student-name {
-            color: #00ffff;
+            color: var(--text);
             font-weight: 600;
+            font-size: 0.92rem;
         }
-        
+
         .student-time {
-            color: #888;
+            color: var(--text-muted);
             font-size: 12px;
         }
-        
+
         .student-status {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            background: #00ff00;
+            background: var(--success);
             display: inline-block;
             margin-right: 8px;
             animation: blink 2s infinite;
         }
-        
+
         @keyframes blink {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.5; }
         }
-        
-        .alert-badge {
-            background: #dc3545;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 10px;
+
+        .ambiguous-badge {
+            background: var(--warning);
+            color: #1a1408;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
             font-size: 11px;
-            margin-left: 5px;
+            font-weight: 600;
+            margin-top: 6px;
+            display: inline-block;
         }
-        
+
         .filter-buttons {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             margin-bottom: 15px;
+            flex-wrap: wrap;
         }
-        
+
         .filter-btn {
             background: transparent;
-            border: 1px solid #00ffff;
-            color: #00ffff;
-            padding: 5px 15px;
-            border-radius: 20px;
+            border: 1px solid var(--panel-border-strong);
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 999px;
             cursor: pointer;
             font-size: 12px;
-            transition: all 0.3s ease;
+            font-weight: 500;
+            transition: all 0.2s ease;
         }
-        
+
         .filter-btn:hover, .filter-btn.active {
-            background: #00ffff;
-            color: #000;
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        #integrity-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: var(--bg);
+            z-index: 1000;
+            padding: 28px;
+            overflow-y: auto;
+        }
+
+        .integrity-table {
+            color: var(--text);
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .integrity-table thead th {
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--panel-border) !important;
+            text-transform: uppercase;
+            font-size: 11.5px;
+            letter-spacing: 0.03em;
+            font-weight: 700;
+        }
+
+        .integrity-table td, .integrity-table th {
+            border-color: var(--panel-border);
+            vertical-align: middle;
+        }
+
+        .integrity-row {
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .integrity-row:hover {
+            background: rgba(59, 130, 246, 0.06);
+        }
+
+        .integrity-details td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .score-pill {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            min-width: 42px;
+            text-align: center;
+            font-size: 0.92rem;
+        }
+
+        .score-green {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.35);
+        }
+
+        .score-yellow {
+            background: rgba(234, 179, 8, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(234, 179, 8, 0.35);
+        }
+
+        .score-orange {
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--score-orange);
+            border: 1px solid rgba(249, 115, 22, 0.35);
+        }
+
+        .score-red {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .band-label {
+            text-transform: capitalize;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .count-chip {
+            display: inline-block;
+            background: var(--surface-alt);
+            border: 1px solid var(--panel-border);
+            border-radius: 999px;
+            padding: 2px 9px;
+            font-size: 12px;
+            margin-right: 4px;
+            white-space: nowrap;
+        }
+
+        .timeline-list {
+            font-size: 13px;
+            color: var(--text-muted);
+            padding-left: 18px;
+            margin: 6px 0 0;
+        }
+
+        .evidence-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 12px;
+        }
+
+        .evidence-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Buttons */
+        .btn-outline-warning {
+            --bs-btn-color: #facc15;
+            --bs-btn-border-color: rgba(234, 179, 8, 0.4);
+            --bs-btn-hover-bg: #eab308;
+            --bs-btn-hover-border-color: #eab308;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+        }
+
+        .btn-outline-info {
+            --bs-btn-color: var(--text-muted);
+            --bs-btn-border-color: var(--panel-border-strong);
+            --bs-btn-hover-bg: var(--accent);
+            --bs-btn-hover-border-color: var(--accent);
+            border-radius: var(--radius-sm);
+            font-weight: 500;
         }
     </style>
 </head>
@@ -259,19 +442,22 @@
         <!-- Video Panel -->
         <div id="video-panel">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3 class="m-0">
-                    <span style="color: #00ffff;">📹</span> Live Student Feed
+                <h3 class="panel-title m-0">
+                    <span>📹</span> Live Student Feed
                 </h3>
                 <div>
                     <span class="badge-active" id="connection-status">
                         🔴 Connecting...
                     </span>
+                    <button class="btn btn-sm btn-outline-warning ms-2" onclick="showIntegrityReport()">
+                        📊 Integrity Report
+                    </button>
                     <button class="btn btn-sm btn-outline-info ms-2" onclick="location.href='/login'">
                         Logout
                     </button>
                 </div>
             </div>
-            
+
             <!-- Live Feed -->
             <div id="live-feed-container">
                 <img id="live-feed" src="" alt="Waiting for student feed...">
@@ -279,7 +465,7 @@
                     ⏳ Waiting for connection
                 </div>
             </div>
-            
+
             <!-- Statistics -->
             <div class="stats-card">
                 <div class="row">
@@ -301,25 +487,25 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Active Students List -->
             <div class="students-list">
-                <h6 class="mb-3" style="color: #00ffff;">👥 Active Students</h6>
+                <h6 class="mb-3">👥 Active Students</h6>
                 <div id="students-list">
                     <div class="text-muted text-center">No active students</div>
                 </div>
             </div>
         </div>
-        
+
         <!-- Log Panel -->
         <div id="log-panel">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="m-0">
-                    <span style="color: #ff00ff;">📋</span> Malpractice Log
+                <h4 class="panel-title m-0">
+                    <span>📋</span> Malpractice Log
                 </h4>
                 <span class="badge bg-secondary" id="log-count">0</span>
             </div>
-            
+
             <!-- Filter Buttons -->
             <div class="filter-buttons">
                 <button class="filter-btn active" onclick="filterLogs('all')">All</button>
@@ -327,7 +513,7 @@
                 <button class="filter-btn" onclick="filterLogs('warning')">Face Alerts</button>
                 <button class="filter-btn" onclick="filterLogs('info')">System</button>
             </div>
-            
+
             <div id="log-container">
                 <!-- Log entries will appear here -->
                 <div class="log-entry log-info">
@@ -336,7 +522,7 @@
                     <small>Waiting for student connection...</small>
                 </div>
             </div>
-            
+
             <!-- Export Button -->
             <button class="btn btn-sm btn-outline-info w-100 mt-3" onclick="exportLogs()">
                 📥 Export Logs
@@ -344,9 +530,24 @@
         </div>
     </div>
 
+    <!-- Integrity Report Panel -->
+    <div id="integrity-panel">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="panel-title m-0">
+                <span>🛡️</span> Integrity Report
+            </h3>
+            <button class="btn btn-sm btn-outline-info" onclick="hideIntegrityReport()">
+                ⬅ Back to Live Monitoring
+            </button>
+        </div>
+        <div id="integrity-content">
+            <div class="text-muted text-center">Loading...</div>
+        </div>
+    </div>
+
     <!-- Socket.IO -->
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
-    
+
     <script>
         const socket = io();
         const liveFeed = document.getElementById('live-feed');
@@ -358,63 +559,63 @@
         const phoneCountEl = document.getElementById('phone-count');
         const studentCountEl = document.getElementById('student-count');
         const logCountEl = document.getElementById('log-count');
-        
+
         let warningCount = 0;
         let logEntries = [];
         let connectedStudents = {};
         let currentFilter = 'all';
-        
+
         // Check authentication
         document.addEventListener('DOMContentLoaded', () => {
             const token = localStorage.getItem('token');
             const user = JSON.parse(localStorage.getItem('user') || '{}');
-            
+
             if (!token || user.role !== 'invigilator') {
                 window.location.href = '/login';
             }
         });
-        
+
         // Connection events
         socket.on('connect', () => {
             console.log('Connected to server');
             connectionStatus.innerHTML = '🟢 Connected';
-            connectionStatus.style.background = '#00ffff';
+            connectionStatus.style.background = '#3b82f6';
             addLog('info', 'Connected to monitoring server');
         });
-        
+
         socket.on('disconnect', () => {
             console.log('Disconnected from server');
             connectionStatus.innerHTML = '🔴 Disconnected';
-            connectionStatus.style.background = '#dc3545';
+            connectionStatus.style.background = '#ef4444';
             addLog('danger', 'Lost connection to server');
         });
-        
+
         // Receive annotated frames
         socket.on('annotated_frame', (data) => {
             liveFeed.src = data.frame;
             feedStatus.innerHTML = `📡 ${data.student_name || 'Student'} • ${data.timestamp}`;
         });
-        
+
         // Student connected
         socket.on('student_connected', (data) => {
             connectedStudents[data.student_name] = data.timestamp;
             updateStudentsList();
             addLog('info', `📱 Student connected: ${data.student_name}`, data.timestamp);
         });
-        
+
         // Student disconnected
         socket.on('student_disconnected', (data) => {
             delete connectedStudents[data.student_name];
             updateStudentsList();
             addLog('warning', `📱 Student disconnected: ${data.student_name}`, data.timestamp);
         });
-        
+
         // Receive malpractice events with student name
         socket.on('malpractice_event', (data) => {
             const message = data.message;
             const timestamp = data.timestamp || new Date().toLocaleTimeString();
-            const studentName = data.student_name || 'Unknown Student';
-            
+            const studentName = data.display_name || data.student_name || 'Unknown Student';
+
             // Determine log type
             let logType = 'warning';
             if (message.includes('phone') || message.includes('PHONE')) {
@@ -427,41 +628,52 @@
                 logType = 'warning';
                 updateFaceCount(0);
             }
-            
-            // Add to log with student name
-            addLog(logType, `[${studentName}] ${message}`, timestamp);
-            
+
+            // Add to log with student name, plus a disambiguation badge if needed
+            addLog(logType, `[${studentName}] ${message}`, timestamp, data.is_ambiguous ? data.note : '');
+
             // Update warning count
             warningCount++;
             warningCountEl.textContent = warningCount;
-            
+
             // Update log count
             logCountEl.textContent = logEntries.length;
-            
+
             // Play sound alert for critical events
             if (logType === 'danger') {
                 playAlert();
             }
         });
-        
-        function addLog(type, message, timestamp) {
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str == null ? '' : str;
+            return div.innerHTML;
+        }
+
+        function addLog(type, message, timestamp, badgeNote) {
             const logEntry = document.createElement('div');
             logEntry.className = `log-entry log-${type}`;
             logEntry.setAttribute('data-type', type);
-            
+
             const time = timestamp || new Date().toLocaleTimeString();
-            
+
             let icon = '⚠️';
             if (type === 'danger') icon = '🔴';
             if (type === 'info') icon = 'ℹ️';
-            
+
+            const badgeHtml = badgeNote
+                ? `<div class="ambiguous-badge">🏷️ ${escapeHtml(badgeNote)}</div>`
+                : '';
+
             logEntry.innerHTML = `
                 <div class="timestamp">${time}</div>
-                <strong>${icon} ${message}</strong>
+                <strong>${icon} ${escapeHtml(message)}</strong>
+                ${badgeHtml}
             `;
-            
+
             logContainer.insertBefore(logEntry, logContainer.firstChild);
-            
+
             // Keep log entry in array
             logEntries.unshift({
                 type,
@@ -469,7 +681,7 @@
                 timestamp: time,
                 element: logEntry
             });
-            
+
             // Limit log entries (keep last 200)
             if (logEntries.length > 200) {
                 const removed = logEntries.pop();
@@ -477,32 +689,32 @@
                     removed.element.remove();
                 }
             }
-            
+
             // Apply current filter
             applyFilter();
         }
-        
+
         function updateFaceCount(count) {
             faceCountEl.textContent = count;
         }
-        
+
         function updatePhoneCount(count) {
             const current = parseInt(phoneCountEl.textContent) || 0;
             phoneCountEl.textContent = current + count;
         }
-        
+
         function updateStudentsList() {
             const studentsList = document.getElementById('students-list');
             if (!studentsList) return;
-            
+
             const count = Object.keys(connectedStudents).length;
             studentCountEl.textContent = count;
-            
+
             if (count === 0) {
                 studentsList.innerHTML = '<div class="text-muted text-center">No active students</div>';
                 return;
             }
-            
+
             let html = '';
             for (let [name, time] of Object.entries(connectedStudents)) {
                 html += `
@@ -517,40 +729,40 @@
             }
             studentsList.innerHTML = html;
         }
-        
+
         function playAlert() {
             // Create a simple beep using Web Audio API
             try {
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 const oscillator = audioCtx.createOscillator();
                 const gainNode = audioCtx.createGain();
-                
+
                 oscillator.connect(gainNode);
                 gainNode.connect(audioCtx.destination);
-                
+
                 oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
                 gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                
+
                 oscillator.start();
                 oscillator.stop(audioCtx.currentTime + 0.1);
             } catch (e) {
                 console.log('Audio alert not available');
             }
         }
-        
+
         // Filter logs
         window.filterLogs = function(filter) {
             currentFilter = filter;
-            
+
             // Update active button
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.classList.remove('active');
             });
             event.target.classList.add('active');
-            
+
             applyFilter();
         };
-        
+
         function applyFilter() {
             logEntries.forEach(entry => {
                 if (entry.element) {
@@ -562,13 +774,13 @@
                 }
             });
         }
-        
+
         // Export logs
         window.exportLogs = function() {
-            const logs = logEntries.map(entry => 
+            const logs = logEntries.map(entry =>
                 `[${entry.timestamp}] ${entry.message}`
             ).join('\n');
-            
+
             const blob = new Blob([logs], { type: 'text/plain' });
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -576,12 +788,143 @@
             a.download = `malpractice_logs_${new Date().toISOString().slice(0,10)}.txt`;
             a.click();
         };
-        
+
+        // ==================== Integrity Report ====================
+
+        function scoreColorClass(score) {
+            if (score >= 85) return 'score-green';
+            if (score >= 60) return 'score-yellow';
+            if (score >= 35) return 'score-orange';
+            return 'score-red';
+        }
+
+        async function loadIntegrityReport() {
+            const contentEl = document.getElementById('integrity-content');
+            contentEl.innerHTML = '<div class="text-muted text-center">Loading...</div>';
+
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch('/api/integrity_report', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    contentEl.innerHTML = `<div class="text-danger text-center">${escapeHtml(data.error || 'Failed to load report')}</div>`;
+                    return;
+                }
+
+                renderIntegrityReport(data.reports || []);
+            } catch (e) {
+                contentEl.innerHTML = '<div class="text-danger text-center">Error loading integrity report.</div>';
+            }
+        }
+
+        function renderIntegrityReport(reports) {
+            const contentEl = document.getElementById('integrity-content');
+
+            if (!reports.length) {
+                contentEl.innerHTML = '<div class="text-muted text-center">No student records found.</div>';
+                return;
+            }
+
+            let rows = '';
+            reports.forEach((r, i) => {
+                const counts = r.counts || {};
+                const breakdown = r.breakdown || [];
+                const timeline = r.timeline || [];
+
+                rows += `
+                    <tr class="integrity-row" onclick="toggleIntegrityDetails(${i})">
+                        <td>${escapeHtml(r.name)}</td>
+                        <td><span class="score-pill ${scoreColorClass(r.score)}">${r.score}</span></td>
+                        <td><span class="band-label">${escapeHtml(r.band)}</span></td>
+                        <td>${escapeHtml(r.action)}</td>
+                        <td>
+                            <span class="count-chip">📱 ${counts.phone || 0}</span>
+                            <span class="count-chip">🚫 ${counts.no_face || 0}</span>
+                            <span class="count-chip">👥 ${counts.multiple_faces || 0}</span>
+                            <span class="count-chip">🔀 ${counts.tab_switch || 0}</span>
+                            <span class="count-chip">👀 ${counts.gaze_away || 0}</span>
+                        </td>
+                        <td class="text-center"><span id="chevron-${i}">▸</span></td>
+                    </tr>
+                    <tr class="integrity-details d-none" id="details-${i}">
+                        <td colspan="6">
+                            <div class="mb-2">
+                                <strong>Breakdown:</strong>
+                                ${breakdown.length ? escapeHtml(breakdown.join(', ')) : '<span class="text-muted">No penalties.</span>'}
+                            </div>
+                            <div>
+                                <strong>Recent timeline:</strong>
+                                ${timeline.length ? `
+                                    <ul class="timeline-list">
+                                        ${timeline.map(t => `<li>[${escapeHtml(t.time)}] ${escapeHtml(t.type)} — ${escapeHtml(t.incident)}${t.evidence ? ` <a href="#" class="evidence-link" onclick="viewEvidence('${escapeHtml(t.evidence)}'); return false;">🔍 View evidence</a>` : ''}</li>`).join('')}
+                                    </ul>
+                                ` : '<div class="text-muted">No incidents recorded.</div>'}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            contentEl.innerHTML = `
+                <table class="table table-dark integrity-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Score</th>
+                            <th>Band</th>
+                            <th>Recommended Action</th>
+                            <th>Incidents</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        window.viewEvidence = async function(filename) {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`/api/evidence/${encodeURIComponent(filename)}`, {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) {
+                    alert('Could not load evidence image.');
+                    return;
+                }
+                const blob = await res.blob();
+                window.open(URL.createObjectURL(blob), '_blank');
+            } catch (e) {
+                alert('Error loading evidence image.');
+            }
+        };
+
+        window.toggleIntegrityDetails = function(i) {
+            const row = document.getElementById(`details-${i}`);
+            const chevron = document.getElementById(`chevron-${i}`);
+            if (!row) return;
+            const isHidden = row.classList.contains('d-none');
+            row.classList.toggle('d-none');
+            if (chevron) chevron.textContent = isHidden ? '▾' : '▸';
+        };
+
+        window.showIntegrityReport = function() {
+            document.getElementById('integrity-panel').style.display = 'block';
+            loadIntegrityReport();
+        };
+
+        window.hideIntegrityReport = function() {
+            document.getElementById('integrity-panel').style.display = 'none';
+        };
+
         // Request active students list periodically
         setInterval(() => {
             const token = localStorage.getItem('token');
             if (!token) return;
-            
+
             fetch('/api/active_students', {
                 headers: {
                     'Authorization': 'Bearer ' + token
